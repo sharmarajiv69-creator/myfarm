@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>मेरी खेती और मछली</title>
+<meta name="description" content="खेत, तालाब और सब्ज़ी का स्मार्ट कार्यक्रम और रोग पहचान">
+<meta name="theme-color" content="#2e7d32">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--bg:#f2f6ee;--c:#ffffff;--t:#16241a;--m:#5b6e5f;--g:#2e7d32;--g2:#1b5e20;--gl:#e6f3e4;--a:#f6a609;--r:#c62828;--b:#e1e9dc;--sh:0 4px 18px rgba(30,70,35,.10);box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1710;--c:#1a251b;--t:#e8f1e5;--m:#a0b3a2;--g:#66bb6a;--g2:#43a047;--gl:#213524;--a:#ffca28;--r:#ef9a9a;--b:#2a3a2c;--sh:0 4px 18px rgba(0,0,0,.35)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,-apple-system,"Noto Sans Devanagari","Segoe UI",Roboto,sans-serif;max-width:680px;margin:auto;padding:0 12px calc(92px + env(safe-area-inset-bottom,0px))}
+.hero{position:relative;margin:0 -12px 14px;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 26px;background:linear-gradient(135deg,#1b5e20 0%,#2e7d32 55%,#558b2f 100%);color:#fff;border-radius:0 0 28px 28px;box-shadow:0 8px 24px rgba(27,94,32,.28);overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.09)}
+.hero:before{content:"";position:absolute;right:50px;bottom:-60px;width:130px;height:130px;border-radius:50%;background:rgba(246,166,9,.22)}
+.hero .logo{font-size:34px;line-height:1}
+.hero h1{margin:6px 0 2px;font-size:23px;font-weight:800;letter-spacing:.2px;position:relative;z-index:1}
+.hero p{margin:0;font-size:13.5px;opacity:.92;position:relative;z-index:1}
+.ubar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--c);border-radius:16px;padding:10px 14px;margin:-34px 0 12px;font-size:14px;box-shadow:var(--sh);position:relative;z-index:2}
+.badge{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.online{background:#e3f4e4;color:#1b5e20}.offline{background:#fdeaea;color:#b71c1c}
+.hint{display:flex;align-items:center;gap:8px;background:var(--gl);color:var(--m);padding:8px 12px;border-radius:12px;font-size:13px;margin-bottom:12px}
+.hint input{width:auto!important;margin:0!important;accent-color:var(--g);transform:scale(1.15)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:2px;max-width:680px;margin:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--c);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12)}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px;border:0;background:none;color:var(--m);border-radius:16px;font-size:11.5px;font-weight:600;cursor:pointer;transition:.18s}
+.tabs button i{font-style:normal;font-size:21px;line-height:1.1;transition:transform .18s}
+.tabs .on{background:var(--gl);color:var(--g2)}
+.tabs .on i{transform:translateY(-2px) scale(1.12)}
+@media(prefers-color-scheme:dark){.tabs .on{color:var(--g)}}
+.card{background:var(--c);border:0;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--sh);animation:up .3s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.card b{font-size:17px}
+h2{font-size:21px}
+input,select,textarea{font-family:inherit;width:100%;padding:11px 13px;margin:4px 0 9px;border:1.5px solid var(--b);border-radius:12px;background:var(--bg);color:var(--t);font-size:16px;outline:0;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(46,125,50,.16)}
+textarea{font-size:14px}
+input[type=checkbox]{accent-color:var(--g)}
+.btn{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;border:0;padding:11px 18px;border-radius:999px;font-size:15.5px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(46,125,50,.30);transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn-del{background:var(--r);color:#fff;border:0;padding:8px 14px;border-radius:999px;font-size:14px;cursor:pointer}
+a.btn{display:inline-block;text-decoration:none;margin:4px 4px 0 0}
+.sm{background:var(--gl);border:0;color:var(--g2);padding:7px 13px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600;margin:2px 0}
+@media(prefers-color-scheme:dark){.sm{color:var(--g)}}
+.sm-del{background:rgba(198,40,40,.10);color:var(--r)}
+.m{color:var(--m);font-size:14px}.late{color:var(--r);font-weight:600}.ok{color:var(--g);font-weight:600}
+.task{display:flex;gap:10px;padding:10px 0;border-top:1px dashed var(--b)}.task input{width:22px;height:22px;margin:2px 0;flex:none}
+.note{font-size:12.5px;color:var(--m);margin:14px 4px;text-align:center}
+.ai-box{background:var(--gl);border:1.5px dashed var(--g);padding:12px;border-radius:14px;margin-bottom:10px}
+.res-box{background:var(--bg);border-left:4px solid var(--g);padding:13px;border-radius:12px;margin-top:12px;line-height:1.6;font-size:15px}
+.prev-img{max-width:100%;max-height:240px;border-radius:14px;display:block;margin:8px 0;box-shadow:var(--sh)}
+a{color:var(--g)}
+#loginBox{margin-top:8vh!important;text-align:center;padding:26px 20px}
+#loginBox label{display:block;text-align:left}
+#loginBox input{text-align:center}
+</style>
+</head>
+<body>
+
+<div id="loginBox" class="card" style="margin-top:20px;display:none">
+  <div style="font-size:48px;line-height:1">🌾</div><h2 style="margin:8px 0 4px">मेरी खेती और मछली</h2>
+  <p class="m">अपने खेत/तालाब का रिकॉर्ड सुरक्षित रखने और कई मोबाइल से एक साथ चलाने के लिए अपना नाम और फ़ार्म कोड डालें।</p>
+  <label class="m">आपका नाम:</label>
+  <input id="inUser" placeholder="जैसे: राजीव शर्मा">
+  <label class="m">फ़ार्म कोड / ग्रुप ID (अंग्रेजी अक्षर या नंबर):</label>
+  <input id="inFarm" placeholder="जैसे: rajiv101">
+  <button class="btn" style="width:100%;margin-top:6px" onclick="doLogin()">आगे बढ़ें (लॉगिन)</button>
+</div>
+
+<div id="mainApp" style="display:none">
+  <div class="hero"><div class="logo">🌾🐟</div><h1>मेरी खेती और मछली</h1><p>खेत · तालाब · सब्ज़ी का पूरा कार्यक्रम, एक ही जगह</p></div>
+  <div class="ubar">
+    <div>👤 <b id="lblUser"></b> · 🏡 <span id="lblFarm" class="m"></span></div>
+    <div>
+      <span id="syncStatus" class="badge offline">कनेक्ट हो रहा है...</span>
+      <button class="sm" onclick="doLogout()" style="margin-left:4px">बदलें</button>
+    </div>
+  </div>
+
+  
+  <label class="hint"><input type="checkbox" id="hi" checked><span>⌨️ English अक्षर में टाइप करें → हिंदी बने (dhaan → धान, khet → खेत)</span></label>
+  <div class="tabs">
+    <button id="t0"><i>🌾</i><span>खेत</span></button>
+    <button id="t1"><i>🐟</i><span>तालाब</span></button>
+    <button id="t3"><i>🥬</i><span>सब्ज़ी</span></button>
+    <button id="t2"><i>📅</i><span>कैलेंडर</span></button>
+    <button id="t4"><i>🩺</i><span>रोग</span></button>
+  </div>
+  <div id="app"></div>
+
+  <div class="card" style="margin-top:16px">
+    <b>🤖 AI ऑटो-शेड्यूल और डेटा सेटिंग्स</b>
+    <div class="m" style="margin:4px 0 8px">नई फसल का शेड्यूल और रोग उपचार सीधे ऐप में पाने के लिए अपनी Gemini API Key यहाँ पेस्ट करें:</div>
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <input id="aiKeyInput" type="password" placeholder="API Key यहाँ पेस्ट करें" style="margin:0">
+      <button class="btn" onclick="saveAiKey()" style="white-space:nowrap">सेव करें</button>
+    </div>
+    <div class="m" style="margin-bottom:10px">
+      <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:var(--g)">Google AI Studio से API Key यहाँ बनाएँ ↗</a>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--b);margin:10px 0">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="sm" onclick="recoverOldData()">🔄 पुराना डेटा वापस लाएँ</button>
+      <button class="sm" onclick="exportData()">⬇️ बैकअप डाउनलोड</button>
+      <button class="sm" onclick="document.getElementById('impFile').click()">⬆️ बैकअप अपलोड</button>
+    </div>
+    <input type="file" id="impFile" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+
+  <p class="note">⚠️ मात्रा ICAR/IGKV (छत्तीसगढ़) की सामान्य सिफ़ारिश पर आधारित, प्रति एकड़ अनुमान है। मिट्टी जाँच और KVK मुंगेली की सलाह से अंतिम मात्रा तय करें।</p>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD5uj_xfOZWZEiTvtV9W1UgtoYhDlxdGSw",
+  authDomain: "rajiv-farm.firebaseapp.com",
+  databaseURL: "https://rajiv-farm-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "rajiv-farm",
+  storageBucket: "rajiv-farm.firebasestorage.app",
+  messagingSenderId: "277698879922",
+  appId: "1:277698879922:web:b15badf9dd5a3224f384ab"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let U = JSON.parse(localStorage.getItem('kheti_user') || 'null');
+let S = { f: [], p: [], v: [], d: {}, c: {}, cv: {}, cp: {}, hidden: {}, geminiKey: '' };
+let tab = 0, open = null, ed = null, dk = null, farmRef = null, isGeneratingAI = false;
+
+// रोग टैब के लिए अस्थायी वेरिएबल (क्लाउड पर सेव नहीं होंगे ताकि डेटाबेस न भरे)
+let rogCrop = '', rogSymp = '', rogImgBase64 = '', rogImgMime = '', rogResult = '', isDiagnosing = false;
+
+const BASE_C={
+dhan_e:{n:'धान - जल्दी पकने वाली (90-110 दिन)',u:'रोपाई/बुवाई',T:[[-15,'खेत की जुताई + 3-4 टन गोबर खाद प्रति एकड़ मिलाएँ'],[0,'बेसल: DAP 35 किग्रा + MOP 20 किग्रा + यूरिया 19 किग्रा + जिंक सल्फेट 10 किग्रा (2-3 साल में एक बार) प्रति एकड़'],[18,'कल्ले फूटते समय: यूरिया 19 किग्रा प्रति एकड़; खरपतवार निकालें'],[38,'गभोट/पैनिकल शुरू होते समय: यूरिया 18 किग्रा प्रति एकड़'],[40,'तना छेदक/झुलसा रोग की निगरानी; पानी 2-5 सेमी रखें'],[60,'फूल/बालियाँ आते समय खेत में पानी बना रहे'],[80,'दाने भरते समय पानी धीरे-धीरे कम करें; कटाई से 10 दिन पहले खेत सुखाएँ'],[100,'80% बालियाँ पकें तो कटाई']]},
+dhan_l:{n:'धान - देर से पकने वाली (130-150 दिन)',u:'रोपाई/बुवाई',T:[[-15,'खेत की जुताई + 4 टन (8-10 ट्राली) गोबर खाद प्रति एकड़ मिलाएँ'],[0,'बेसल: DAP 52 किग्रा + MOP 27 किग्रा + यूरिया 28 किग्रा + जिंक सल्फेट 10 किग्रा (2-3 साल में एक बार) प्रति एकड़'],[25,'कल्ले फूटते समय: यूरिया 28 किग्रा प्रति एकड़; खरपतवार निकालें'],[55,'गभोट/पैनिकल शुरू होते समय: यूरिया 28 किग्रा प्रति एकड़'],[60,'तना छेदक/झुलसा/भूरा माहू की निगरानी; पानी 2-5 सेमी रखें'],[85,'फूल/बालियाँ आते समय खेत में पानी बना रहे'],[115,'दाने भरते समय पानी धीरे-धीरे कम करें; कटाई से 10-12 दिन पहले खेत सुखाएँ'],[140,'80% बालियाँ पकें तो कटाई']]},
+gehu:{n:'गेहूं',u:'बुवाई',T:[[0,'बेसल: DAP 50 किग्रा + MOP 27 किग्रा + यूरिया 20 किग्रा प्रति एकड़'],[21,'पहली सिंचाई (CRI) + यूरिया 32 किग्रा'],[42,'दूसरी सिंचाई (कल्ले) + यूरिया 32 किग्रा'],[62,'तीसरी सिंचाई (गाँठ बनना)'],[82,'चौथी सिंचाई (बालियाँ आना)'],[100,'पाँचवीं सिंचाई (दूधिया दाना)'],[115,'छठी सिंचाई (दाना सख्त होना)'],[125,'पीला रतुआ/माहू की निगरानी; पकने पर कटाई']]},
+chana:{n:'चना',u:'बुवाई',T:[[0,'बेसल: DAP 35 किग्रा + MOP 13 किग्रा प्रति एकड़ (बीज को राइज़ोबियम+PSB से उपचारित करें)'],[25,'निराई-गुड़ाई'],[35,'शाखाएँ बनते समय पहली सिंचाई (केवल ज़रूरत हो तो)'],[45,'शीर्ष तोड़ाई (खुटाई) करें; इल्ली की निगरानी'],[65,'फली बनते समय दूसरी सिंचाई'],[100,'पत्तियाँ पीली/झड़ें तो कटाई']]},
+matar:{n:'मटर',u:'बुवाई',T:[[0,'बेसल: DAP 50 किग्रा + MOP 27 किग्रा प्रति एकड़ (राइज़ोबियम उपचार)'],[25,'निराई-गुड़ाई'],[30,'पहली सिंचाई (फूल से पहले)'],[45,'चूर्णिल आसिता (सफ़ेद पाउडर) रोग और माहू देखें'],[55,'दूसरी सिंचाई (फली बनते समय)'],[65,'हरी फली की तुड़ाई शुरू (किस्म अनुसार)']]},
+soya:{n:'सोयाबीन',u:'बुवाई',T:[[0,'बेसल: DAP 50 किग्रा + MOP 27 किग्रा + जिप्सम 45 किग्रा प्रति एकड़ (बीज को राइज़ोबियम+PSB से उपचारित करें)'],[20,'निराई/खरपतवार नियंत्रण'],[35,'फूल आने पर कीट (तना मक्खी, चक्रभृंग) की निगरानी'],[55,'फली भरते समय सूखा पड़े तो सिंचाई'],[90,'पत्तियाँ झड़ें, फली पीली हों तो कटाई']]}
+};
+
+const F={n:'मछली (रोहू-कतला-मृगल)',T:[[-15,'तालाब सुखाएँ/जाल चलाएँ; चूना 100 किग्रा प्रति एकड़ डालें'],[-7,'गोबर खाद ~800 किग्रा प्रति एकड़ डालें, पानी भरें'],[-1,'पानी का रंग हरा-हल्का हो तो ठीक; pH 7.5-8.5 देखें'],[0,'बीज (अंगुलिका 3-4 इंच) 2000-2500 प्रति एकड़ सुबह/शाम ठंडे समय छोड़ें। पहले थैली 15 मिनट पानी पर तैराएँ'],[1,'दाना: चावल की भूसी + सरसों/मूँगफली खली (1:1), शरीर के वज़न का ~5%, रोज़ सुबह एक ही जगह'],[14,'जाल से नमूना लेकर औसत वज़न देखें; दाना उसी हिसाब से'],[30,'चूना 10 किग्रा प्रति एकड़ (मासिक); दाना ~4% वज़न'],[60,'पानी हरा-गहरा हो तो गोबर बंद; सुबह मछली मुँह ऊपर करे तो ऑक्सीजन कम है, दाना रोकें और पानी बदलें'],[90,'दाना ~3% वज़न; नमूना जाँच, बीमारी (घाव/लाल दाग) देखें'],[150,'दाना ~2-3% वज़न; चूना 10 किग्रा'],[240,'औसत वज़न 700-1000 ग्राम हो तो बिक्री/निकासी शुरू']]};
+const P=(m,x)=>[[-25,x],[-20,'तालाब सुखाएँ, तली की जुताई करें, सड़ी कीचड़ निकालें, मेड़ ठीक करें; बेकार मछली/मेंढक हटाएँ'],[-15,'चूना 100 किग्रा प्रति एकड़ तली पर बिखेरें'],[-10,'पानी भरें (2-3 फीट); आने के रास्ते पर जाली लगाएँ'],[-8,'गोबर खाद '+m+' किग्रा प्रति एकड़ डालें (हरा पानी/प्लवक बनाने के लिए)'],[-3,'पानी की गहराई 4-5 फीट करें; pH 7.5-8.5 और पानी का रंग हल्का हरा देखें']];
+
+const BASE_FT={
+carp:{n:'रोहू-कतला-मृगल (कार्प) मिश्रित पालन',T:P(2000,'बीज मान्य/सरकारी हैचरी से बुक करें').concat([[0,'बीज (3-4 इंच) संख्या 2500 प्रति एकड़ ठंडे समय छोड़ें: कतला 30% : रोहू 40% : मृगल 30%। थैली 15 मिनट पानी पर तैराएँ'],[1,'दाना: चावल की भूसी + सरसों/मूँगफली खली (1:1), मछली के वज़न का 5%, रोज़ सुबह एक ही जगह'],[15,'जाल से नमूना लेकर औसत वज़न देखें; दाना उसी के हिसाब से'],[30,'चूना 10 किग्रा + गोबर खाद 400 किग्रा प्रति एकड़ (हर महीने); दाना 4%'],[60,'चूना 10 किग्रा + गोबर खाद 400 किग्रा प्रति एकड़; सुबह मछली मुँह ऊपर करे तो दाना रोकें, पानी बदलें'],[90,'चूना 10 किग्रा प्रति एकड़; दाना 3%; नमूना जाँच, घाव/लाल दाग देखें'],[120,'चूना 10 किग्रा + गोबर खाद 400 किग्रा प्रति एकड़; दाना 3%'],[150,'चूना 10 किग्रा प्रति एकड़; दाना 2-3%'],[180,'नमूना जाँच; दाना 2%; बड़ी मछली निकालनी हो तो जाल चलाएँ'],[240,'औसत वज़न 700-1000 ग्राम हो तो बिक्री/निकासी शुरू (8-12 माह में पूरी)']])},
+pangas:{n:'पंगास (पैलेट दाना)',T:P(800,'मत्स्य विभाग (मुंगेली) से पंगास पालन के नियम/अनुमति पूछ लें; बीज मान्य हैचरी से बुक करें').concat([[0,'बीज (3-4 इंच) संख्या 6000 प्रति एकड़ ठंडे समय छोड़ें'],[1,'पैलेट दाना (प्रोटीन 28-30%) वज़न का 5-6%, रोज़ 2 बार (सुबह-शाम)'],[15,'नमूना लें; दाना वज़न के हिसाब से बढ़ाएँ'],[30,'दाना 4-5% (2 बार); हफ्ते में एक बार 10-15% पानी बदलें; चूना 10 किग्रा प्रति एकड़'],[60,'दाना 3-4%; सुबह ऑक्सीजन कम लगे (मछली मुँह ऊपर करे) तो दाना रोकें, पानी बदलें/एरेटर चलाएँ'],[90,'दाना 3%; चूना 10 किग्रा प्रति एकड़; नमूना जाँच, घाव/पूँछ सड़ना देखें'],[150,'दाना 2-3%'],[210,'औसत वज़न ~1 किग्रा हो तो निकासी शुरू (8-10 माह में)']])},
+tilapia:{n:'तिलापिया (GIFT, पैलेट दाना)',T:P(800,'बीज (मोनोसेक्स नर GIFT) मान्य हैचरी से बुक करें; पानी का तापमान 20°C से ऊपर रहे तभी बीज डालें').concat([[0,'बीज (1-2 इंच) संख्या 5000 प्रति एकड़ ठंडे समय छोड़ें'],[1,'पैलेट दाना (प्रोटीन 28-30%) वज़न का 6-8%, रोज़ 2-3 बार'],[15,'नमूना जाँच; दाना 5-6%'],[30,'दाना 4-5%; चूना 10 किग्रा प्रति एकड़; पानी की पारदर्शिता 30-40 सेमी रखें'],[60,'दाना 3-4%; ऑक्सीजन कम लगे तो दाना रोकें और पानी बदलें'],[90,'दाना 3%; नमूना जाँच, छोटी-बड़ी मछली अलग करें'],[120,'दाना 2-3%'],[150,'औसत वज़न 400-500 ग्राम हो तो निकासी (5-6 माह)। सर्दी (15°C से नीचे) से पहले पूरी निकासी करें']])}
+};
+
+const NR=()=>[-30,'नर्सरी में बीज बोएँ (बीज उपचार करें); पौध 25-35 दिन में रोपाई लायक'],FM=[-5,'खेत की जुताई + गोबर खाद 4000 किग्रा प्रति एकड़ मिलाएँ'];
+const BASE_VG={
+tamatar:{n:'टमाटर',u:'रोपाई की तारीख',T:[NR(),FM,[0,'रोपाई + बेसल: DAP 52 किग्रा + MOP 40 किग्रा + यूरिया 28 किग्रा प्रति एकड़'],[20,'सहारा (स्टेकिंग) लगाएँ; निराई'],[25,'यूरिया 28 किग्रा प्रति एकड़ + मिट्टी चढ़ाएँ'],[45,'यूरिया 28 किग्रा प्रति एकड़; फल छेदक, पत्ती मोड़क (सफ़ेद मक्खी), झुलसा रोग की निगरानी'],[65,'फल तुड़ाई शुरू (हर 4-5 दिन); सिंचाई 7-8 दिन में']]},
+baingan:{n:'बैंगन',u:'रोपाई की तारीख',T:[NR(),FM,[0,'रोपाई + बेसल: DAP 44 किग्रा + MOP 33 किग्रा + यूरिया 23 किग्रा प्रति एकड़'],[30,'यूरिया 23 किग्रा प्रति एकड़ + निराई, मिट्टी चढ़ाएँ'],[45,'तना व फल छेदक: सूखी डालियाँ/फल तोड़कर नष्ट करें; फेरोमोन ट्रैप लगाएँ'],[60,'यूरिया 24 किग्रा प्रति एकड़; सिंचाई 7-10 दिन में'],[70,'तुड़ाई शुरू (हर 5-7 दिन)']]},
+mirch:{n:'मिर्च',u:'रोपाई की तारीख',T:[[-40,'नर्सरी में बीज बोएँ (बीज उपचार करें); पौध 35-40 दिन में रोपाई लायक'],FM,[0,'रोपाई + बेसल: DAP 44 किग्रा + MOP 33 किग्रा + यूरिया 23 किग्रा प्रति एकड़'],[30,'यूरिया 23 किग्रा प्रति एकड़ + निराई'],[45,'पत्ती मोड़क/थ्रिप्स-माइट; फल सड़न (एन्थ्रेक्नोज़) की निगरानी'],[60,'यूरिया 24 किग्रा प्रति एकड़; सिंचाई'],[70,'हरी मिर्च तुड़ाई शुरू (लाल मिर्च के लिए 120-150 दिन)']]},
+bhindi:{n:'भिंडी',u:'बुवाई की तारीख',T:[[-5,'खेत की जुताई + गोबर खाद 3000 किग्रा प्रति एकड़'],[0,'बुवाई (बीज रातभर भिगोएँ) + बेसल: DAP 44 किग्रा + MOP 33 किग्रा + यूरिया 23 किग्रा प्रति एकड़'],[20,'निराई-गुड़ाई, पौधे पतले करें'],[30,'यूरिया 23 किग्रा प्रति एकड़ + मिट्टी चढ़ाएँ'],[40,'पीला शिरा मोज़ेक (सफ़ेद मक्खी), जैसिड, फल छेदक की निगरानी'],[50,'यूरिया 24 किग्रा प्रति एकड़; तुड़ाई शुरू (हर 2-3 दिन)']]},
+phoolgobhi:{n:'फूलगोभी',u:'रोपाई की तारीख',T:[NR(),FM,[0,'रोपाई + बेसल: DAP 52 किग्रा + MOP 40 किग्रा + यूरिया 28 किग्रा प्रति एकड़ + बोरेक्स 5 किग्रा'],[25,'यूरिया 28 किग्रा प्रति एकड़ + निराई-गुड़ाई'],[45,'यूरिया 28 किग्रा प्रति एकड़; इल्ली (डायमंड बैक मॉथ), ब्लैक रॉट की निगरानी'],[55,'फूल (कर्ड) को पत्तियों से ढकें (धूप से पीला पड़ने से बचाव)'],[65,'कटाई शुरू (किस्म अनुसार 60-90 दिन)']]},
+aloo:{n:'आलू',u:'बुवाई की तारीख',T:[FM,[0,'बुवाई (कंद उपचार) + बेसल: DAP 52 किग्रा + MOP 67 किग्रा + यूरिया 55 किग्रा प्रति एकड़'],[10,'हल्की सिंचाई (आगे हर 7-10 दिन)'],[25,'मिट्टी चढ़ाएँ + यूरिया 55 किग्रा प्रति एकड़'],[40,'अगेती/पछेती झुलसा की निगरानी (बादल/कोहरे में खास)'],[85,'पत्तियाँ पीली हों तो सिंचाई बंद, डंठल काटें'],[95,'खुदाई (डंठल काटने के लगभग 10 दिन बाद)']]}};
+
+let C = {}, FT = {}, VG = {};
+
+function syncMaster() {
+  C = Object.assign({}, BASE_C, S.c || {});
+  FT = Object.assign({}, BASE_FT, S.cp || {});
+  VG = Object.assign({}, BASE_VG, S.cv || {});
+  const hid = S.hidden || {};
+  Object.keys(hid).forEach(k => { delete C[k]; delete FT[k]; delete VG[k]; });
+}
+
+function recoverOldData(silent = false) {
+  let found = false;
+  try {
+    const oldRaw = localStorage.getItem('kheti');
+    if (oldRaw) {
+      const old = JSON.parse(oldRaw);
+      if (old && ((old.f && old.f.length) || (old.p && old.p.length) || (old.v && old.v.length))) {
+        if (!S.f.length && old.f) { S.f = old.f; found = true; }
+        if (!S.p.length && old.p) { S.p = old.p; found = true; }
+        if (!S.v.length && old.v) { S.v = old.v; found = true; }
+        if (old.d) S.d = Object.assign({}, old.d, S.d);
+        if (old.c) S.c = Object.assign({}, old.c, S.c);
+        if (old.cv) S.cv = Object.assign({}, old.cv, S.cv);
+        if (old.cp) S.cp = Object.assign({}, old.cp, S.cp);
+      }
+    }
+  } catch (e) {}
+
+  if (found) {
+    syncMaster();
+    save();
+    R();
+    alert('✅ आपका पुराना डेटा वापस आ गया है!');
+  } else if (!silent) {
+    alert('ब्राउज़र में कोई अलग पुराना डेटा नहीं मिला।');
+  }
+}
+
+function initSession() {
+  if (!U || !U.farmId) {
+    document.getElementById('loginBox').style.display = 'block';
+    document.getElementById('mainApp').style.display = 'none';
+    return;
+  }
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  document.getElementById('lblUser').textContent = U.userName;
+  document.getElementById('lblFarm').textContent = U.farmId;
+
+  const localKey = 'kheti_data_' + U.farmId;
+  try {
+    const saved = JSON.parse(localStorage.getItem(localKey));
+    if (saved) S = Object.assign({ f: [], p: [], v: [], d: {}, c: {}, cv: {}, cp: {}, hidden: {}, geminiKey: '' }, saved);
+  } catch (e) {}
+
+  if (!S.f.length && !S.p.length && !S.v.length) {
+    recoverOldData(true);
+  }
+
+  if (S.geminiKey) document.getElementById('aiKeyInput').value = S.geminiKey;
+  syncMaster();
+  R();
+
+  farmRef = db.ref('farms/' + U.farmId);
+  db.ref('.info/connected').on('value', snap => {
+    const st = document.getElementById('syncStatus');
+    if (snap.val() === true) {
+      st.textContent = '🟢 क्लाउड सिंक';
+      st.className = 'badge online';
+    } else {
+      st.textContent = '🔴 ऑफ़लाइन';
+      st.className = 'badge offline';
+    }
+  });
+
+  farmRef.on('value', snapshot => {
+    const val = snapshot.val();
+    if (val) {
+      S = {
+        f: val.f || [],
+        p: val.p || [],
+        v: val.v || [],
+        d: val.d || {},
+        c: val.c || {},
+        cv: val.cv || {},
+        cp: val.cp || {},
+        hidden: val.hidden || {},
+        geminiKey: val.geminiKey || S.geminiKey || ''
+      };
+      if (S.geminiKey) document.getElementById('aiKeyInput').value = S.geminiKey;
+      localStorage.setItem(localKey, JSON.stringify(S));
+      syncMaster();
+      R();
+    } else {
+      save();
+    }
+  });
+}
+
+function saveAiKey() {
+  const k = document.getElementById('aiKeyInput').value.trim();
+  S.geminiKey = k;
+  save();
+  alert(k ? 'AI Key सेव हो गई!' : 'AI Key हटा दी गई।');
+}
+
+function doLogin() {
+  const u = document.getElementById('inUser').value.trim();
+  const f = document.getElementById('inFarm').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+  if (!u || !f) return alert('कृपया अपना नाम और फ़ार्म कोड डालें');
+  U = { userName: u, farmId: f };
+  localStorage.setItem('kheti_user', JSON.stringify(U));
+  initSession();
+}
+
+function doLogout() {
+  if (farmRef) farmRef.off();
+  localStorage.removeItem('kheti_user');
+  U = null;
+  initSession();
+}
+
+const save = () => {
+  if (!U) return;
+  S.lastUpdatedBy = U.userName;
+  S.lastUpdatedAt = new Date().toISOString();
+  localStorage.setItem('kheti_data_' + U.farmId, JSON.stringify(S));
+  if (farmRef) {
+    farmRef.set(S).catch(err => console.error("Cloud sync error:", err));
+  }
+};
+
+// ==========================================
+// AI SCHEDULE GENERATOR
+// ==========================================
+async function fetchScheduleFromAI(cropName, category) {
+  const apiKey = S.geminiKey || document.getElementById('aiKeyInput')?.value?.trim();
+  if (!apiKey) return null;
+
+  const catLabel = category === 'p' ? 'मछली पालन (तालाब)' : (category === 'v' ? 'सब्ज़ी की खेती' : 'फसल की खेती');
+  const zeroEvent = category === 'p' ? 'मछली का बीज तालाब में डालने की तारीख' : 'खेत में बुवाई या रोपाई की तारीख';
+
+  const prompt = `आप छत्तीसगढ़ (मुंगेली ज़िला / IGKV रायपुर) के कृषि और मत्स्य वैज्ञानिक हैं। किसान ने एक नई ${catLabel} जोड़ी है: "${cropName}". इसके लिए चरणबद्ध वैज्ञानिक कार्यक्रम (Schedule) केवल शुद्ध JSON में दें: {"u": "${category === 'p' ? 'मछली बीज डालने की तारीख' : 'रोपाई/बुवाई की तारीख'}", "T": [[-15, "तैयारी..."], [0, "बेसल खाद / बुवाई..."], [20, "पहली सिंचाई / यूरिया प्रति एकड़..."]]}. दिन 0 का अर्थ "${zeroEvent}" है। पहले के काम माइनस (-) में लिखें। खाद की मात्रा हमेशा "प्रति एकड़" लिखें। 6 से 8 चरण दें। कोई markdown न लिखें।`;
+
+  const models = ['gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+  let lastError = '';
+
+  for (const model of models) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.2 }
+        })
+      });
+      const data = await res.json();
+      if (data.error) { lastError = data.error.message; continue; }
+      let rawText = data.candidates[0].content.parts[0].text.replace(/```json/gi, '').replace(/```/g, '').trim();
+      const parsed = JSON.parse(rawText);
+      if (parsed && Array.isArray(parsed.T) && parsed.T.length > 0) {
+        parsed.T.sort((a, b) => a[0] - b[0]);
+        return parsed;
+      }
+    } catch (err) { lastError = err.message; }
+  }
+  alert("AI त्रुटि: " + lastError);
+  return null;
+}
+
+async function generateForExisting(g, k) {
+  if (isGeneratingAI) return;
+  const x = CT()[g];
+  const item = S[x.s][k];
+  if (!item) return;
+  if (!S.geminiKey) {
+    alert('कृपया नीचे "AI ऑटो-शेड्यूल सेटिंग्स" में अपनी Gemini API Key सेव करें।');
+    return;
+  }
+  isGeneratingAI = true;
+  R();
+  const aiRes = await fetchScheduleFromAI(item.n, g);
+  isGeneratingAI = false;
+  if (aiRes) {
+    S[x.s][k].T = aiRes.T;
+    if (aiRes.u) S[x.s][k].u = aiRes.u;
+    syncMaster();
+    S[g].forEach(fItem => { if (fItem.key === k && aiRes.u) fItem.lbl = aiRes.u; });
+    save();
+    alert(`✅ "${item.n}" का पूरा शेड्यूल AI द्वारा बन गया है!`);
+  }
+  R();
+}
+
+// ==========================================
+// 🩺 DIRECT PLANT DISEASE DIAGNOSIS (IMAGE + SYMPTOMS)
+// ==========================================
+function handleRogImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    // डेटा बचाने के लिए फोटो को हल्का कंप्रेस (max 800px) करें
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      let w = img.width, h = img.height, max = 800;
+      if (w > max || h > max) {
+        if (w > h) { h = Math.round(h * max / w); w = max; }
+        else { w = Math.round(w * max / h); h = max; }
+      }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+      rogImgBase64 = dataUrl.split(',')[1];
+      rogImgMime = 'image/jpeg';
+      R();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearRogPhoto() {
+  rogImgBase64 = '';
+  rogImgMime = '';
+  R();
+}
+
+function clearRogAll() {
+  rogImgBase64 = '';
+  rogImgMime = '';
+  rogResult = '';
+  rogCrop = '';
+  rogSymp = '';
+  R();
+  alert('🗑️ फोटो और रिपोर्ट साफ़ कर दी गई (कोई अतिरिक्त डेटा जमा नहीं हुआ)।');
+}
+
+async function diagnoseDiseaseAI() {
+  if (isDiagnosing) return;
+  const apiKey = S.geminiKey || document.getElementById('aiKeyInput')?.value?.trim();
+  if (!apiKey) {
+    return alert('⚠️ कृपया नीचे "AI ऑटो-शेड्यूल और डेटा सेटिंग्स" में अपनी Gemini API Key सेव करें।');
+  }
+  if (!rogImgBase64 && !rogSymp.trim()) {
+    return alert('कृपया पौधे/पत्ते की फोटो खींचें या लक्षण लिखें।');
+  }
+
+  const prompt = `आप छत्तीसगढ़ (मुंगेली ज़िला / IGKV रायपुर) के अनुभवी पौध रोग विशेषज्ञ (Plant Pathologist) हैं।
+किसान ने ${rogCrop ? '"' + rogCrop + '" की फसल' : 'अपनी फसल'} की जानकारी दी है।
+${rogSymp ? 'किसान द्वारा बताए गए लक्षण: ' + rogSymp : ''}
+${rogImgBase64 ? 'साथ में पौधे/पत्ते की फोटो संलग्न है, इसका बारीकी से निरीक्षण करें।' : ''}
+
+कृपया किसान को सरल और स्पष्ट हिंदी में नीचे दिए गए बिंदुओं में सीधा उपचार बताएं:
+1. 🔍 संभावित रोग या कीट का नाम (और पहचान के मुख्य लक्षण)
+2. 🌿 जैविक और घरेलू उपचार (जैसे नीम तेल, ट्राइकोडर्मा, खट्टी छाछ, जैविक कीटनाशक आदि — मात्रा सहित)
+3. 🧪 रासायनिक दवा से उपचार (दवा का सामान्य तकनीकी नाम, प्रति लीटर या प्रति पंप 15 लीटर पानी में सटीक मात्रा, और कितने दिन बाद दोबारा छिड़काव करना है)
+4. 🛡️ सावधानियाँ और कटाई/तुड़ाई से पहले कितने दिन रुकना है (Waiting Period)
+अंत में एक पंक्ति में सलाह दें कि दवा डालने से पहले नज़दीकी कृषि केंद्र या KVK मुंगेली से पुष्टि कर लें।`;
+
+  const parts = [{ text: prompt }];
+  if (rogImgBase64) {
+    parts.push({ inline_data: { mime_type: rogImgMime, data: rogImgBase64 } });
+  }
+
+  isDiagnosing = true;
+  rogResult = '';
+  R();
+
+  const models = ['gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+  let lastError = '';
+
+  for (const model of models) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify({
+          contents: [{ parts: parts }],
+          generationConfig: { temperature: 0.3 }
+        })
+      });
+      const data = await res.json();
+      if (data.error) { lastError = data.error.message; continue; }
+      const txt = data.candidates[0].content.parts[0].text;
+      if (txt) {
+        rogResult = txt;
+        break;
+      }
+    } catch (err) {
+      lastError = err.message;
+    }
+  }
+
+  isDiagnosing = false;
+  if (!rogResult) {
+    alert('❌ AI से जाँच नहीं हो पाई: ' + lastError);
+  }
+  R();
+}
+
+function copyRogResult() {
+  if (!rogResult) return;
+  try {
+    navigator.clipboard.writeText(rogResult).then(() => alert('उपचार रिपोर्ट कॉपी हो गई!'));
+  } catch (e) {
+    alert('रिपोर्ट चुनकर कॉपी करें');
+  }
+}
+
+function formatMarkdownText(txt) {
+  return txt
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+    .replace(/\n/g, '<br>');
+}
+
+function rd() {
+  const previewHtml = rogImgBase64 ? `
+    <div style="margin:8px 0">
+      <img src="data:${rogImgMime};base64,${rogImgBase64}" class="prev-img" alt="फसल फोटो">
+      <button class="sm sm-del" onclick="clearRogPhoto()">❌ सिर्फ़ फोटो हटाएँ</button>
+    </div>` : '';
+
+  const resultHtml = rogResult ? `
+    <div class="res-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid var(--b);padding-bottom:6px">
+        <b class="ok">✅ AI उपचार सलाह (जैविक + रासायनिक)</b>
+        <div>
+          <button class="sm" onclick="copyRogResult()">📋 कॉपी</button>
+          <button class="sm sm-del" onclick="clearRogAll()" style="margin-left:4px">🗑️ रिपोर्ट और फोटो साफ़ करें</button>
+        </div>
+      </div>
+      <div>${formatMarkdownText(rogResult)}</div>
+      <div style="margin-top:12px;text-align:right">
+        <button class="btn-del" onclick="clearRogAll()">🗑️ काम पूरा — फोटो और रिपोर्ट डिलीट करें</button>
+      </div>
+    </div>` : '';
+
+  return `<div class="card">
+    <b>🩺 फोटो खींचकर सीधे रोग/कीट का उपचार जानें</b>
+    <div class="m" style="margin:4px 0 8px">बीमार पत्ते या पौधे की साफ़ फोटो खींचें और लक्षण लिखें—AI तुरंत जैविक और रासायनिक दोनों दवाइयाँ बताएगा। (यह डेटा क्लाउड पर जमा नहीं होता)।</div>
+    
+    <input id="dc" value="${rogCrop.replace(/"/g,'&quot;')}" placeholder="फसल का नाम (जैसे: धान, टमाटर, बैंगन)" oninput="rogCrop=this.value">
+    <textarea id="dn" rows="2" placeholder="क्या लक्षण दिख रहे हैं? (जैसे: पत्तों पर पीले/भूरे धब्बे, पत्ता मुड़ रहा है)" oninput="rogSymp=this.value">${rogSymp}</textarea>
+    
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">
+      <button class="sm" onclick="document.getElementById('camInp').click()">📷 कैमरे से फोटो खींचें</button>
+      <button class="sm" onclick="document.getElementById('galInp').click()">🖼️ गैलरी से चुनें</button>
+    </div>
+    <input type="file" id="camInp" accept="image/*" capture="environment" style="display:none" onchange="handleRogImage(event)">
+    <input type="file" id="galInp" accept="image/*" style="display:none" onchange="handleRogImage(event)">
+
+    ${previewHtml}
+
+    <button class="btn" style="width:100%;margin-top:8px" onclick="diagnoseDiseaseAI()" ${isDiagnosing?'disabled':''}>
+      ${isDiagnosing ? '⏳ AI फोटो और लक्षण की जाँच कर रहा है...' : '🔍 सीधे AI से उपचार (जैविक + रासायनिक) जानें'}
+    </button>
+
+    ${resultHtml}
+
+    <div style="margin-top:12px;padding-top:8px;border-top:1px solid var(--b)">
+      <a class="btn" href="tel:18001801551">✆ किसान कॉल सेंटर 1800-180-1551</a>
+    </div>
+  </div>`;
+}
+
+// ==========================================
+// CALENDAR & CARDS
+// ==========================================
+const td=new Date();td.setHours(0,0,0,0);
+const add=(s,n)=>{const d=new Date(s);d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return d};
+const fm=d=>d.toLocaleDateString('hi-IN',{day:'numeric',month:'short',year:'numeric'});
+const diff=d=>Math.round((d-td)/864e5);
+const sc=(s,a)=>{if(!a)return s;const r=s.replace(/(DAP|MOP|यूरिया|जिप्सम|जिंक सल्फेट|चूना|गोबर खाद|संख्या)\s*(\d+)/g,(m,p,n)=>p+' '+Math.round(n*a));return r==s?s:r.replace('प्रति एकड़','')+' ('+a+' एकड़ के लिए कुल)'};
+
+function toggleTask(k, checked) {
+  if (checked) {
+    S.d[k] = { done: true, by: U.userName, at: new Date().toLocaleDateString('hi-IN', {day:'numeric', month:'short'}) };
+  } else {
+    delete S.d[k];
+  }
+  save();
+  R();
+}
+
+const isDone = (k) => !!(S.d[k] === true || (S.d[k] && S.d[k].done));
+const doneInfo = (k) => (S.d[k] && S.d[k].by) ? ` (✔ ${S.d[k].by}, ${S.d[k].at})` : '';
+
+function cal(){
+  const L=[];
+  [['f',i=>C[i.key]?.T||[]],['p',i=>(FT[i.key]||F).T],['v',i=>VG[i.key]?.T||[]]].forEach(([ty,g])=>S[ty].forEach((it,i)=>g(it).forEach((t,j)=>L.push({d:add(it.date,t[0]),t:sc(t[1],it.area),n:it.name,k:ty+i+'_'+j}))));
+  L.sort((a,b)=>a.d-b.d);
+  if(!L.length)return '<p class="m">पहले खेत या तालाब जोड़ें।</p>';
+  return L.map(x=>{
+    const g=diff(x.d),dn=isDone(x.k);
+    return `<div class="card" style="${dn?'opacity:.6':''}"><div class="task" style="border:0;padding:0"><input type="checkbox" ${dn?'checked':''} onchange="toggleTask('${x.k}', this.checked)"><div><b>${fm(x.d)}</b> · ${x.n} <span class="m">${g<0?'('+(-g)+' दिन पहले)':g==0?'(आज)':'('+g+' दिन बाद)'}${doneInfo(x.k)}</span><div class="${!dn&&g<0?'late':''}">${x.t}</div></div></div></div>`
+  }).join('');
+}
+
+function card(it,T,type,i){
+ const key=type+i,tasks=T.map((t,j)=>({d:add(it.date,t[0]),t:sc(t[1],it.area),k:key+'_'+j}));
+ const nx=tasks.find(x=>!isDone(x.k));
+ let st=!tasks.length?'<span class="m">⏳ कार्यक्रम बाकी है (नीचे "AI शेड्यूल" दबाएँ)</span>':nx?(()=>{const g=diff(nx.d);return g<0?`<span class="late">⏰ ${-g} दिन देर: ${nx.t}</span>`:g==0?`<span class="ok">✅ आज: ${nx.t}</span>`:`अगला (${g} दिन बाद, ${fm(nx.d)}): ${nx.t}`})():'<span class="ok">सब काम पूरे ✔</span>';
+ const o=open==key;
+ return `<div class="card">${ed==key?`<input id="en" value="${(it.name||'').replace(/"/g,'&quot;')}"><button class="btn" onclick="sn('${type}',${i})">सेव</button>`:`<b>${it.name}</b> <button class="sm" onclick="se('${key}')">✏️ नाम बदलें</button>`} · ${it.crop}<div class="m">${it.lbl}: ${fm(new Date(it.date))}${it.area?' · '+it.area+' एकड़':''}${it.addedBy?' · जोड़ा: '+it.addedBy:''}</div><div style="margin:8px 0">${st}</div>
+ <button class="sm" onclick="tg('${key}')">${o?'छिपाएँ':'पूरा कार्यक्रम'}</button> <button class="sm sm-del" onclick="del('${type}',${i})">${dk==key?'पक्का हटाएँ?':'🗑️ हटाएँ'}</button>
+ ${o?tasks.map(x=>`<div class="task"><input type="checkbox" ${isDone(x.k)?'checked':''} onchange="toggleTask('${x.k}', this.checked)"><div><div class="m">${fm(x.d)}${doneInfo(x.k)}</div>${x.t}</div></div>`).join(''):''}</div>`
+}
+
+window.alert=m=>{const e=document.createElement('div');e.textContent=m;e.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#2e7d32;color:#fff;padding:12px;border-radius:10px;z-index:99;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.3)';document.body.appendChild(e);setTimeout(()=>e.remove(),4000)};
+
+// ==========================================
+// HINDI TRANSLITERATION
+// ==========================================
+const DI={khet:'खेत',kheti:'खेती',dhan:'धान',dhaan:'धान',gehu:'गेहूं',gehun:'गेहूं',genhu:'गेहूं',chana:'चना',matar:'मटर',soyabean:'सोयाबीन',soybean:'सोयाबीन',tamatar:'टमाटर',tomato:'टमाटर',baingan:'बैंगन',mirch:'मिर्च',bhindi:'भिंडी',gobhi:'गोभी',phoolgobhi:'फूलगोभी',aloo:'आलू',talab:'तालाब',machhli:'मछली',machhali:'मछली',machli:'मछली',fasal:'फसल',bada:'बड़ा',chhota:'छोटा',naya:'नया',purana:'पुराना',ghar:'घर',peeche:'पीछे',aage:'आगे',kinare:'किनारे',nadi:'नदी',kuan:'कुआँ',bore:'बोर',pyaz:'प्याज',lauki:'लौकी',karela:'करेला',sarson:'सरसों',kapas:'कपास',dhaniya:'धनिया',kg:'किग्रा',acre:'एकड़',urea:'यूरिया',dap:'DAP',mop:'MOP',npk:'NPK',gobar:'गोबर',khad:'खाद',chuna:'चूना',pani:'पानी',sinchai:'सिंचाई',buwai:'बुवाई',ropai:'रोपाई',rog:'रोग',ka:'का',ke:'के',ki:'की',me:'में',mein:'में',se:'से',aur:'और',hai:'है',ko:'को',patte:'पत्ते',patta:'पत्ता',peela:'पीला',bhura:'भूरा',dhabbe:'धब्बे',keeda:'कीड़ा',illi:'इल्ली'};
+const VW={aa:['आ','ा'],ee:['ई','ी'],ii:['ई','ी'],oo:['ऊ','ू'],uu:['ऊ','ू'],ai:['ऐ','ै'],au:['औ','ौ'],ou:['औ','ौ'],a:['अ',''],i:['इ','ि'],u:['उ','ु'],e:['ए','े'],o:['ओ','ो']};
+const CN={ksh:'क्ष',chh:'छ',kh:'ख',gh:'घ',ch:'च',jh:'झ',Th:'ठ',Dh:'ढ',th:'थ',dh:'ध',ph:'फ',bh:'भ',sh:'श',gy:'ज्ञ',k:'क',g:'ग',c:'च',j:'ज',T:'ट',D:'ड',t:'त',d:'द',n:'न',N:'ण',p:'प',f:'फ',b:'ब',m:'म',y:'य',r:'र',l:'ल',v:'व',w:'व',s:'स',S:'श',h:'ह',z:'ज़',q:'क',x:'क्स',R:'ड़'};
+function tr(w){w=w[0].toLowerCase()+w.slice(1);const t=[];let i=0;while(i<w.length){let f=0;for(const L of [3,2,1]){const x=w.substr(i,L);if(x.length<L)continue;if(VW[x.toLowerCase()]&&!CN[x]){t.push({k:'v',v:x.toLowerCase()});i+=L;f=1;break}const c=CN[x]||CN[x.toLowerCase()];if(c){t.push({k:'c',v:c});i+=L;f=1;break}}if(!f){t.push({k:'o',v:w[i]});i++}}let o='';for(let j=0;j<t.length;j++){const x=t[j],p=t[j-1],n=t[j+1];if(x.k=='o'){o+=x.v;continue}if(x.k=='v'){o+=(p&&p.k=='c')?VW[x.v][1]:VW[x.v][0];continue}if(x.v=='न'&&p&&p.k=='v'&&n&&n.k=='c'&&/[कखगघचछजझटठडढतथदधपफबभ]/.test(n.v[0])){o+='ं';continue}o+=x.v;if(n&&n.k=='c')o+='्'}return o}
+function conv(s){return s.replace(/[A-Za-z]+/g,w=>{const d=DI[w.toLowerCase()];if(d)return d;if(w.length>1&&w==w.toUpperCase())return w;return tr(w)})}
+
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='inFarm' || t.id==='aiKeyInput') return;
+  if(!hi.checked||!(t.type=='text'||t.tagName=='TEXTAREA')||t.readOnly)return;
+  if(e.inputType=='insertLineBreak'||(e.inputType=='insertText'&&e.data&&/[\s,.;:)\]]/.test(e.data))){
+    const p=t.selectionStart,a=conv(t.value.slice(0,p));t.value=a+t.value.slice(p);t.setSelectionRange(a.length,a.length);
+    if(t.id==='dc') rogCrop=t.value;
+    if(t.id==='dn') rogSymp=t.value;
+  }
+});
+document.addEventListener('focusout',e=>{
+  const t=e.target;
+  if(t.id==='inFarm' || t.id==='aiKeyInput') return;
+  if(hi.checked&&(t.type=='text'||t.tagName=='TEXTAREA')&&!t.readOnly){
+    const v=conv(t.value);if(v!=t.value){
+      t.value=v;
+      if(t.id==='dc') rogCrop=v;
+      if(t.id==='dn') rogSymp=v;
+    }
+  }
+});
+
+// ==========================================
+// CRUD & RENDER
+// ==========================================
+function se(k){ed=k;R()}
+function sn(t,i){const v=document.getElementById('en').value.trim();if(v)S[t][i].name=v;ed=null;save();R()}
+const CT=()=>({f:{o:C,base:BASE_C,s:'c',l:'फसल'},v:{o:VG,base:BASE_VG,s:'cv',l:'सब्ज़ी'},p:{o:FT,base:BASE_FT,s:'cp',l:'मछली की किस्म'}});
+
+function cg(g){
+  const x=CT()[g];
+  const allKeys = Object.keys(x.o);
+  return `<div class="card ai-box">
+    <b>🤖 नई ${x.l} जोड़ें (AI से अपने आप शेड्यूल बनेगा)</b>
+    <div class="m" style="margin:4px 0">सिर्फ़ ${x.l} का नाम लिखें (जैसे: <b>सरसों, मक्का, कपास</b>)।</div>
+    <input id="cn" placeholder="नई ${x.l} का नाम लिखें..." ${isGeneratingAI?'disabled':''}>
+    <details style="margin-bottom:8px">
+      <summary class="m" style="cursor:pointer">खुद का कार्यक्रम लिखना हो तो यहाँ क्लिक करें (वैकल्पिक)</summary>
+      <textarea id="ct" rows="4" placeholder="0, बेसल: DAP 50 किग्रा + MOP 20 किग्रा&#10;25, पहली सिंचाई + यूरिया 30 किग्रा"></textarea>
+    </details>
+    <button class="btn" onclick="addG2('${g}')" ${isGeneratingAI?'disabled':''}>
+      ${isGeneratingAI ? '⏳ AI शेड्यूल बना रहा है, कृपया रुकें...' : '✨ AI से शेड्यूल बनाकर जोड़ें'}
+    </button>
+
+    <details style="margin-top:12px" open>
+      <summary class="m" style="cursor:pointer"><b>📋 जोड़ी गई और उपलब्ध ${x.l} सूची (हटाने/मैनेज करने के लिए)</b></summary>
+      ${allKeys.map(k=>{
+        const item = x.o[k];
+        const isCustom = !!(S[x.s] && S[x.s][k]);
+        const ready = item.T && item.T.length > 0;
+        return `<div class="m" style="margin-top:8px;padding-top:6px;border-top:1px solid var(--b);display:flex;justify-content:space-between;align-items:center">
+          <span>${item.n} ${ready ? '<span class="ok">✔</span>' : '<span class="late">⏳ बाकी</span>'}</span>
+          <span style="white-space:nowrap">
+            ${isCustom ? `<button class="sm" onclick="generateForExisting('${g}','${k}')" ${isGeneratingAI?'disabled':''}>🤖 AI शेड्यूल</button> ` : ''}
+            <button class="sm sm-del" onclick="delG('${g}','${k}')">🗑️ हटाएँ</button>
+          </span>
+        </div>`;
+      }).join('')}
+    </details>
+  </div>`;
+}
+
+async function addG2(g){
+  if (isGeneratingAI) return;
+  const x=CT()[g], n=document.getElementById('cn').value.trim();
+  if(!n) return alert('कृपया नाम डालें');
+  
+  let T = document.getElementById('ct').value.split('\n').map(l=>{
+    const i=l.indexOf(',');
+    return [parseInt(l.slice(0,i)),l.slice(i+1).trim()];
+  }).filter(y=>!isNaN(y[0])&&y[1]).sort((a,b)=>a[0]-b[0]);
+
+  let uLabel = g=='p' ? 'मछली बीज डालने की तारीख' : 'बुवाई/रोपाई की तारीख';
+
+  if (!T.length) {
+    if (S.geminiKey) {
+      isGeneratingAI = true;
+      R();
+      const aiRes = await fetchScheduleFromAI(n, g);
+      isGeneratingAI = false;
+      if (aiRes) {
+        T = aiRes.T;
+        if (aiRes.u) uLabel = aiRes.u;
+      }
+    } else {
+      alert('नोट: नीचे AI Key नहीं डाली गई है, इसलिए अभी सिर्फ़ नाम जुड़ा है।');
+    }
+  }
+
+  const k='c'+Date.now();
+  S[x.s][k] = { n: n, u: uLabel, T: T };
+  syncMaster();
+  save();
+  R();
+  if (T.length) alert(`✅ "${n}" का ${T.length} चरणों वाला पूरा कार्यक्रम तैयार हो गया है!`);
+}
+
+function delG(g,k){
+  const x=CT()[g];
+  if(S[g].some(y=>y.key==k)) {
+    return alert('⚠️ यह फसल अभी आपके किसी खेत/तालाब में लगी है। पहले ऊपर कार्ड से उस खेत को हटाएँ, फिर यहाँ से डिलीट करें।');
+  }
+  if (!confirm(`क्या आप वाकई "${x.o[k]?.n}" और उसका पूरा शेड्यूल हमेशा के लिए हटाना चाहते हैं?`)) return;
+  
+  if (S[x.s] && S[x.s][k]) {
+    delete S[x.s][k];
+  } else {
+    S.hidden = S.hidden || {};
+    S.hidden[k] = true;
+  }
+  syncMaster();
+  save();
+  R();
+  alert('🗑️ सूची से हटा दिया गया।');
+}
+
+function tg(k){open=open==k?null:k;R()}
+function del(t,i){
+  const k=t+i;if(dk!=k){dk=k;R();return}dk=null;
+  S[t].splice(i,1);
+  const n={};
+  for(const x in S.d){
+    const m=x.match(/^([fpv])(\d+)_(\d+)$/);
+    if(m&&m[1]==t){const j=+m[2];if(j==i)continue;n[t+(j>i?j-1:j)+'_'+m[3]]=S.d[x]}else n[x]=S.d[x];
+  }
+  S.d=n;open=null;save();R();
+}
+
+function addI(t){
+ const n=document.getElementById('nm').value.trim(),dt=document.getElementById('dt').value;
+ if(!n||!dt)return alert('नाम और तारीख डालें');
+ const a=document.getElementById('ar').value;
+ if(t=='f'){const c=document.getElementById('cr').value;S.f.push({name:n,key:c,crop:C[c].n,lbl:C[c].u,date:dt,area:a,addedBy:U.userName})}
+ else{const k=document.getElementById('ft').value;S.p.push({name:n,key:k,crop:FT[k].n,lbl:'मछली बीज डालने की तारीख',date:dt,area:a,addedBy:U.userName})}
+ save();R();
+}
+
+function rv(){return `<div class="card"><input id="vn" placeholder="खेत/क्यारी का नाम"><select id="vc">${Object.keys(VG).map(k=>`<option value="${k}">${VG[k].n}</option>`).join('')}</select><div class="m">रोपाई/बुवाई की तारीख डालें।</div><input id="vd" type="date"><input id="va" type="number" step="0.01" placeholder="क्षेत्र (एकड़; 100 डिसमिल = 1 एकड़)"><button class="btn" onclick="addV()">+ जोड़ें</button></div>`+(S.v.map((it,i)=>card(it,VG[it.key]?.T||[],'v',i)).join('')||'<p class="m">अभी कुछ नहीं जोड़ा।</p>')+cg('v')}
+function addV(){const n=document.getElementById('vn').value.trim(),d=document.getElementById('vd').value;if(!n||!d)return alert('नाम और तारीख डालें');const k=document.getElementById('vc').value;S.v.push({name:n,key:k,crop:VG[k].n,lbl:VG[k].u,date:d,area:document.getElementById('va').value,addedBy:U.userName});save();R()}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `kheti_${U.farmId}_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data && (data.f || data.p || data.v)) {
+        S = Object.assign({ f: [], p: [], v: [], d: {}, c: {}, cv: {}, cp: {}, hidden: {}, geminiKey: S.geminiKey || '' }, data);
+        syncMaster();
+        save();
+        R();
+        alert('डेटा सफलतापूर्वक वापस आ गया!');
+      } else alert('गलत बैकअप फ़ाइल');
+    } catch (err) { alert('फ़ाइल पढ़ने में त्रुटि'); }
+  };
+  r.readAsText(file);
+}
+
+function R(){
+ t0.className=tab==0?'on':'';t1.className=tab==1?'on':'';t2.className=tab==2?'on':'';t3.className=tab==3?'on':'';t4.className=tab==4?'on':'';
+ if(tab==2){app.innerHTML=cal();return}
+ if(tab==3){app.innerHTML=rv();return}
+ if(tab==4){app.innerHTML=rd();return}
+ const t=tab==0?'f':'p';
+ let h=`<div class="card"><input id="nm" placeholder="${tab==0?'खेत का नाम (जैसे: बड़ा खेत)':'तालाब का नाम'}">`;
+ if(tab==0)h+=`<select id="cr">${Object.keys(C).map(k=>`<option value="${k}">${C[k].n}</option>`).join('')}</select>`;
+ if(tab==1)h+=`<select id="ft">${Object.keys(FT).map(k=>`<option value="${k}">${FT[k].n}</option>`).join('')}</select><div class="m">नीचे मछली का बीज डालने की तारीख डालें।</div>`;
+ h+=`<input id="dt" type="date"><input id="ar" type="number" step="0.01" placeholder="क्षेत्र (एकड़; 100 डिसमिल = 1 एकड़)"><button class="btn" onclick="addI('${t}')">+ जोड़ें</button></div>`;
+ h+=S[t].map((it,i)=>card(it,tab==0?(C[it.key]?.T||[]):(FT[it.key]||F).T,t,i)).join('')||'<p class="m">अभी कुछ नहीं जोड़ा।</p>';
+ if(tab<2)h+=cg(tab==0?'f':'p');
+ app.innerHTML=h;
+}
+
+t0.onclick=()=>{tab=0;open=null;R()};t1.onclick=()=>{tab=1;open=null;R()};t2.onclick=()=>{tab=2;R()};t3.onclick=()=>{tab=3;open=null;R()};t4.onclick=()=>{tab=4;R()};
+initSession();
+if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
