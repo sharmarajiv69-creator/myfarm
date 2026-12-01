@@ -1,6 +1,6 @@
 // मेरी खेती और मछली - सर्विस वर्कर (ऑफ़लाइन चलाने के लिए)
 // ऐप अपडेट करने पर नीचे का वर्ज़न नंबर बढ़ा दें (v1 -> v2)
-const VER = 'kheti-v1';
+const VER = 'kheti-v3';
 const FIREBASE = [
   'https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js'

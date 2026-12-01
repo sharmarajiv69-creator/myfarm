@@ -61,6 +61,8 @@ a{color:var(--g)}
 #loginBox{margin-top:8vh!important;text-align:center;padding:26px 20px}
 #loginBox label{display:block;text-align:left}
 #loginBox input{text-align:center}
+.due{background:linear-gradient(135deg,#fff8e1,#ffecb3);border-left:5px solid var(--a);color:#4a3b00}.due .task{border-color:rgba(0,0,0,.12)}@media(prefers-color-scheme:dark){.due{background:#3a3010;color:#ffe9a8}}
+.tabs button{padding:7px 0;font-size:11px}.tabs button i{font-size:20px}
 </style>
 </head>
 <body>
@@ -86,10 +88,12 @@ a{color:var(--g)}
   </div>
 
   
+  <div id="dueBox"></div>
   <label class="hint"><input type="checkbox" id="hi" checked><span>⌨️ English अक्षर में टाइप करें → हिंदी बने (dhaan → धान, khet → खेत)</span></label>
   <div class="tabs">
     <button id="t0"><i>🌾</i><span>खेत</span></button>
     <button id="t1"><i>🐟</i><span>तालाब</span></button>
+    <button id="t5"><i>🐄</i><span>पशु</span></button>
     <button id="t3"><i>🥬</i><span>सब्ज़ी</span></button>
     <button id="t2"><i>📅</i><span>कैलेंडर</span></button>
     <button id="t4"><i>🩺</i><span>रोग</span></button>
@@ -137,7 +141,7 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
 let U = JSON.parse(localStorage.getItem('kheti_user') || 'null');
-let S = { f: [], p: [], v: [], d: {}, c: {}, cv: {}, cp: {}, hidden: {}, geminiKey: '' };
+let S = { f: [], p: [], v: [], a: [], d: {}, c: {}, cv: {}, cp: {}, hidden: {}, geminiKey: '' };
 let tab = 0, open = null, ed = null, dk = null, farmRef = null, isGeneratingAI = false;
 
 // रोग टैब के लिए अस्थायी वेरिएबल (क्लाउड पर सेव नहीं होंगे ताकि डेटाबेस न भरे)
@@ -173,6 +177,7 @@ aloo:{n:'आलू',u:'बुवाई की तारीख',T:[FM,[0,'बु�
 let C = {}, FT = {}, VG = {};
 
 function syncMaster() {
+  S.a = S.a || [];
   C = Object.assign({}, BASE_C, S.c || {});
   FT = Object.assign({}, BASE_FT, S.cp || {});
   VG = Object.assign({}, BASE_VG, S.cv || {});
@@ -222,7 +227,7 @@ function initSession() {
   const localKey = 'kheti_data_' + U.farmId;
   try {
     const saved = JSON.parse(localStorage.getItem(localKey));
-    if (saved) S = Object.assign({ f: [], p: [], v: [], d: {}, c: {}, cv: {}, cp: {}, hidden: {}, geminiKey: '' }, saved);
+    if (saved) S = Object.assign({ f: [], p: [], v: [], a: [], d: {}, c: {}, cv: {}, cp: {}, hidden: {}, geminiKey: '' }, saved);
   } catch (e) {}
 
   if (!S.f.length && !S.p.length && !S.v.length) {
@@ -252,6 +257,7 @@ function initSession() {
         f: val.f || [],
         p: val.p || [],
         v: val.v || [],
+        a: val.a || [],
         d: val.d || {},
         c: val.c || {},
         cv: val.cv || {},
@@ -569,7 +575,7 @@ const doneInfo = (k) => (S.d[k] && S.d[k].by) ? ` (✔ ${S.d[k].by}, ${S.d[k].at
 
 function cal(){
   const L=[];
-  [['f',i=>C[i.key]?.T||[]],['p',i=>(FT[i.key]||F).T],['v',i=>VG[i.key]?.T||[]]].forEach(([ty,g])=>S[ty].forEach((it,i)=>g(it).forEach((t,j)=>L.push({d:add(it.date,t[0]),t:sc(t[1],it.area),n:it.name,k:ty+i+'_'+j}))));
+  [['f',i=>C[i.key]?.T||[]],['p',i=>(FT[i.key]||F).T],['v',i=>VG[i.key]?.T||[]],['a',i=>PS[i.key]?.T||[]]].forEach(([ty,g])=>S[ty].forEach((it,i)=>g(it).forEach((t,j)=>L.push({d:add(it.date,t[0]),t:sc(t[1],it.area),n:it.name,k:ty+i+'_'+j}))));
   L.sort((a,b)=>a.d-b.d);
   if(!L.length)return '<p class="m">पहले खेत या तालाब जोड़ें।</p>';
   return L.map(x=>{
@@ -721,7 +727,7 @@ function del(t,i){
   S[t].splice(i,1);
   const n={};
   for(const x in S.d){
-    const m=x.match(/^([fpv])(\d+)_(\d+)$/);
+    const m=x.match(/^([fpva])(\d+)_(\d+)$/);
     if(m&&m[1]==t){const j=+m[2];if(j==i)continue;n[t+(j>i?j-1:j)+'_'+m[3]]=S.d[x]}else n[x]=S.d[x];
   }
   S.d=n;open=null;save();R();
@@ -755,7 +761,7 @@ function importData(e) {
     try {
       const data = JSON.parse(ev.target.result);
       if (data && (data.f || data.p || data.v)) {
-        S = Object.assign({ f: [], p: [], v: [], d: {}, c: {}, cv: {}, cp: {}, hidden: {}, geminiKey: S.geminiKey || '' }, data);
+        S = Object.assign({ f: [], p: [], v: [], a: [], d: {}, c: {}, cv: {}, cp: {}, hidden: {}, geminiKey: S.geminiKey || '' }, data);
         syncMaster();
         save();
         R();
@@ -766,11 +772,77 @@ function importData(e) {
   r.readAsText(file);
 }
 
+/* ===== पशुपालन टैब और जानकारी के लिंक ===== */
+const LK=(L,t)=>'<div class="card"><b>'+t+'</b>'+L.map(x=>'<div class="task"><div><a href="'+x[1]+'" target="_blank" rel="noopener"><b>'+x[0]+'</b></a><div class="m">'+x[2]+'</div></div></div>').join('')+'</div>';
+const KL=[
+['खेती (ICAR, हिंदी मासिक पत्रिका)','https://www.icar.org.in/index.php/hi/kheti','हर महीने का अंक मुफ़्त PDF में'],
+['ICAR ई-पत्रिका (खेती, फल-फूल)','https://epatrika.icar.org.in/','ICAR की हिंदी पत्रिकाएँ ऑनलाइन'],
+['ICAR हिंदी पुस्तकें (ई-बुक)','https://icar.org.in/hi/e-books','खेती की मुफ़्त हिंदी किताबें'],
+['ICAR ई-पब्स (Indian Farming आदि)','https://epubs.icar.org.in/','अंग्रेज़ी पत्रिकाएँ, मुफ़्त'],
+['किसान पोर्टल (भारत सरकार)','https://farmer.gov.in/','खेती की सरकारी जानकारी एक जगह'],
+['mKisan: मुफ़्त SMS सलाह','https://mkisan.gov.in/','अपनी भाषा में मौसम व फसल सलाह के SMS'],
+['कृषक जगत (म.प्र./छत्तीसगढ़ संस्करण)','https://www.krishakjagat.org/','किसान समाचार पत्र'],
+['कृषि जागरण (हिंदी)','https://hindi.krishijagran.com/','खेती की ख़बरें और लेख'],
+['इंदिरा गांधी कृषि विश्वविद्यालय, रायपुर','https://igkv.ac.in/','छत्तीसगढ़ की फसलों की सिफ़ारिश'],
+['किसान कॉल सेंटर: 1800-180-1551','tel:18001801551','मुफ़्त फ़ोन सलाह']];
+const PL=[
+['डेयरी नॉलेज पोर्टल (NDDB)','https://www.dairyknowledge.in/','डेयरी पशुपालन और टीकाकरण तालिका'],
+['राष्ट्रीय डेयरी विकास बोर्ड (NDDB)','https://www.nddb.coop/','डेयरी की जानकारी और योजनाएँ'],
+['पशुपालन और डेयरी विभाग (भारत सरकार)','https://dahd.gov.in/','योजनाएँ, मुफ़्त FMD टीकाकरण कार्यक्रम'],
+['विकासपीडिया - पशुपालन','https://vikaspedia.in/agriculture/livestock','गाय-भैंस, बकरी की देखभाल (भाषा ऊपर से बदलें)'],
+['किसान कॉल सेंटर: 1800-180-1551','tel:18001801551','मुफ़्त फ़ोन सलाह']];
+const PS={
+dairy:{n:'दुधारू गाय/भैंस (ब्याने की तारीख से)',u:'ब्याने की तारीख',T:[
+[0,'ब्याने के बाद: बछड़े को 1-2 घंटे में खीस पिलाएँ; माँ को गुनगुना पानी और हल्का आहार दें। जेर 8-12 घंटे में न गिरे तो पशु चिकित्सक को बुलाएँ'],
+[3,'दाना धीरे-धीरे बढ़ाएँ; दिन में 2 बार नियमित दूध निकालें; थन साफ़ पानी से धोएँ और दूध निकालने के बाद थन डुबोने की दवा (टीट डिप) लगाएँ'],
+[15,'रोज़ का दूध लिखना शुरू करें। आहार: रखरखाव का दाना 1.5-2 किग्रा + दूध के हिसाब से (गाय में हर 2.5 लीटर पर 1 किग्रा, भैंस में हर 2 लीटर पर 1 किग्रा); हरा चारा 15-20 किग्रा, सूखा चारा 4-5 किग्रा, खनिज मिश्रण 50-60 ग्राम, साफ़ पानी हर समय'],
+[30,'थनैला की निगरानी (थन गर्म/कड़ा, दूध में थक्के); बाड़ा साफ़ और सूखा रखें'],
+[45,'गर्मी (हीट) के लक्षण पहचानना शुरू करें (बेचैनी, रंभाना, योनि से साफ़ लेस) और तारीख लिखें; चक्र लगभग 21 दिन का'],
+[60,'गर्मी पर कृत्रिम गर्भाधान (AI) पशु चिकित्सक/प्रशिक्षित कार्यकर्ता से: गर्मी शुरू होने के लगभग 12 घंटे बाद (सुबह दिखे तो शाम, शाम दिखे तो अगली सुबह)'],
+[90,'AI के लगभग 60 दिन बाद गर्भ जाँच चिकित्सक से; गाभिन न हो तो अगली गर्मी में फिर AI'],
+[300,'(अनुमानित, अगर गाभिन हैं) ब्याने से लगभग 60 दिन पहले दूध सुखाने की तैयारी: धीरे-धीरे दूध निकालना कम करें; इस दौरान रोज़ 1-1.5 किग्रा अतिरिक्त दाना'],
+[345,'(अनुमानित) ब्याने से 2-3 हफ्ते पहले अलग साफ़ सूखी जगह में रखें; ब्याने के लक्षण (थन भरना, पूँछ के पास ढीलापन) देखें'],
+[365,'(अनुमानित) अगला ब्याना। नई ब्याने की तारीख डालकर नया चक्र शुरू करें']]},
+calf:{n:'बछड़ा/बछिया/पड़वा (जन्म की तारीख से)',u:'जन्म की तारीख',T:[
+[0,'नाल पर टिंचर आयोडीन लगाएँ; जन्म के 1-2 घंटे में खीस पिलाएँ (पहले 24 घंटे में कई बार, कुल लगभग वज़न का 10%)'],
+[3,'3 दिन तक माँ का खीस/शुरुआती दूध; साफ़, सूखा और गर्म बिछावन'],
+[10,'पहली कृमिनाशक पशु चिकित्सक की सलाह से'],
+[15,'नरम हरा चारा और बछड़ा दाना (काफ स्टार्टर) चखाना शुरू करें; साफ़ पानी रखें'],
+[30,'कान में टैग लगवाकर रिकॉर्ड रखें; कृमिनाशक चिकित्सक की सलाह से'],
+[60,'दूध की मात्रा धीरे-धीरे घटाना शुरू करें; दाना और हरा चारा बढ़ाएँ'],
+[90,'दूध छुड़ाना (लगभग 3 माह)'],
+[120,'खुरपका-मुँहपका (FMD) का पहला टीका (4 माह या ऊपर)'],
+[150,'FMD बूस्टर (पहले टीके के लगभग 1 माह बाद)'],
+[180,'गलघोंटू (HS) और एक टांगिया (BQ) का टीका (6 माह या ऊपर, साल में एक बार)'],
+[210,'केवल बछिया को ब्रूसेलोसिस का टीका (4-8 माह में, जीवन में एक बार)'],
+[330,'FMD का अगला टीका (हर 6 माह)']]},
+goat:{n:'बकरी/मेमना (जन्म की तारीख से)',u:'जन्म की तारीख',T:[
+[0,'नाल पर टिंचर आयोडीन; जन्म के 1 घंटे में खीस पिलाएँ; सूखा, साफ़ और हवादार बाड़ा'],
+[15,'हरा चारा/पत्तियाँ और थोड़ा दाना चखाना शुरू करें'],
+[30,'कृमिनाशक चिकित्सक की सलाह से; रोज़ साफ़ पानी'],
+[90,'PPR का टीका (3 माह या ऊपर); दूध छुड़ाना'],
+[120,'FMD का पहला टीका (4 माह या ऊपर)'],
+[150,'FMD बूस्टर (1 माह बाद); बारिश से पहले ET (आंत्रविषाक्तता) का टीका चिकित्सक से पूछकर'],
+[300,'प्रजनन के लिए उम्र लगभग 10-12 माह और वज़न लगभग 25-30 किग्रा होने पर ही गाभिन कराएँ']]},
+herd:{n:'पूरे झुंड का टीका और कृमिनाशक कैलेंडर',u:'FMD टीका लगाने की तारीख',T:[
+[-25,'कृमिनाशक सभी पशुओं को (टीके से 3-4 हफ्ते पहले; दवा चिकित्सक से पूछें)'],
+[0,'FMD का टीका सभी पशुओं (गाय, भैंस, बकरी, भेड़) को; कान टैग से रिकॉर्ड रखें'],
+[30,'गलघोंटू (HS) और एक टांगिया (BQ) का टीका (साल में एक बार, बारिश से पहले)'],
+[90,'सभी पशुओं का स्वास्थ्य जाँच; खुर, किलनी/पिस्सू की जाँच'],
+[155,'कृमिनाशक (साल में 2 बार; अगले FMD टीके से 3-4 हफ्ते पहले)'],
+[180,'FMD का 6 माही टीका'],
+[270,'सभी पशुओं का स्वास्थ्य जाँच; खनिज मिश्रण और चारे की जाँच'],
+[360,'FMD का टीका; HS और BQ का सालाना टीका फिर']]}
+};
+function ra(){return '<div class="card"><input id="an" placeholder="पशु/समूह का नाम (जैसे: गंगा गाय, काली भैंस)"><select id="ac">'+Object.keys(PS).map(k=>'<option value="'+k+'">'+PS[k].n+'</option>').join('')+'</select><div class="m">ऊपर चुने विकल्प के हिसाब से सही तारीख डालें (ब्याने/जन्म/टीका लगाने की तारीख)।</div><input id="ad" type="date"><button class="btn" onclick="addA()">+ जोड़ें</button></div>'+(S.a.map((it,i)=>card(it,PS[it.key]?.T||[],'a',i)).join('')||'<p class="m">अभी कुछ नहीं जोड़ा।</p>')+LK(PL,'🐄 पशुपालन की मुफ़्त जानकारी')+'<div class="note">⚠️ दवा, टीके, कृमिनाशक की मात्रा और गर्भाधान (AI) हमेशा पशु चिकित्सक से करवाएँ। यह सामान्य सरकारी सलाह पर आधारित कार्यक्रम है।</div>'}
+function addA(){const n=document.getElementById('an').value.trim(),d=document.getElementById('ad').value;if(!n||!d)return alert('नाम और तारीख डालें');const k=document.getElementById('ac').value;S.a.push({name:n,key:k,crop:PS[k].n,lbl:PS[k].u,date:d,addedBy:U.userName});save();R()}
+
 function R(){
- t0.className=tab==0?'on':'';t1.className=tab==1?'on':'';t2.className=tab==2?'on':'';t3.className=tab==3?'on':'';t4.className=tab==4?'on':'';
+ t0.className=tab==0?'on':'';t1.className=tab==1?'on':'';t2.className=tab==2?'on':'';t3.className=tab==3?'on':'';t4.className=tab==4?'on':'';t5.className=tab==5?'on':'';
  if(tab==2){app.innerHTML=cal();return}
  if(tab==3){app.innerHTML=rv();return}
- if(tab==4){app.innerHTML=rd();return}
+ if(tab==4){app.innerHTML=rd()+LK(KL,'📚 मुफ़्त हिंदी कृषि पत्रिकाएँ और सरकारी जानकारी');return}
+ if(tab==5){app.innerHTML=ra();return}
  const t=tab==0?'f':'p';
  let h=`<div class="card"><input id="nm" placeholder="${tab==0?'खेत का नाम (जैसे: बड़ा खेत)':'तालाब का नाम'}">`;
  if(tab==0)h+=`<select id="cr">${Object.keys(C).map(k=>`<option value="${k}">${C[k].n}</option>`).join('')}</select>`;
@@ -781,7 +853,59 @@ function R(){
  app.innerHTML=h;
 }
 
-t0.onclick=()=>{tab=0;open=null;R()};t1.onclick=()=>{tab=1;open=null;R()};t2.onclick=()=>{tab=2;R()};t3.onclick=()=>{tab=3;open=null;R()};t4.onclick=()=>{tab=4;R()};
+/* ===== काम की सूचना (2 दिन पहले) ===== */
+const NOTIF_DAYS=2;
+const LN=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+const short=t=>t.length>90?t.slice(0,90)+'…':t;
+function allTasks(){const L=[];[['f',i=>C[i.key]?.T||[]],['p',i=>(FT[i.key]||F).T],['v',i=>VG[i.key]?.T||[]],['a',i=>PS[i.key]?.T||[]]].forEach(([ty,g])=>S[ty].forEach((it,i)=>g(it).forEach((t,j)=>L.push({d:add(it.date,t[0]),t:sc(t[1],it.area),n:it.name,k:ty+i+'_'+j}))));return L.filter(x=>!isDone(x.k)).sort((a,b)=>a.d-b.d)}
+function dueList(){const all=allTasks(),due=[],late=[];all.forEach(x=>{const g=diff(x.d);if(g<0)late.push(x);else if(g<=NOTIF_DAYS)due.push(x)});return{due,late,all}}
+function dueUpdate(){
+ const el=document.getElementById('dueBox');if(!el)return;
+ let r;try{r=dueList()}catch(e){return}
+ let h='';
+ if(r.due.length||r.late.length){
+  h='<div class="card due"><b>⏰ ज़रूरी काम</b>'+(r.late.length?'<div class="late">देर हो चुके: '+r.late.length+' काम (कैलेंडर टैब देखें)</div>':'')+
+  r.due.slice(0,5).map(x=>{const g=diff(x.d);return '<div class="task"><div><b>'+(g==0?'आज':g==1?'कल':g+' दिन बाद')+'</b> · '+x.n+'<div>'+short(x.t)+'</div></div></div>'}).join('')+
+  (r.due.length>5?'<div class="m">…और '+(r.due.length-5)+' काम</div>':'')+'</div>';
+ }
+ if(!LN()&&'Notification' in window&&Notification.permission==='default')h+='<button class="sm" style="margin-bottom:10px" onclick="enableNotif()">🔔 काम की सूचना चालू करें</button>';
+ el.innerHTML=h;
+ clearTimeout(window._nt);window._nt=setTimeout(()=>schedNotif(r),1200);
+}
+function enableNotif(){try{Notification.requestPermission().then(()=>dueUpdate())}catch(e){}}
+let _sig='';
+async function schedNotif(r){
+ const sig=JSON.stringify(r.all.map(x=>x.k+x.d.getTime()))+new Date().toDateString();
+ if(sig==_sig)return;_sig=sig;
+ const L=LN();
+ try{
+  if(L){
+   let p=await L.checkPermissions();
+   if(p.display!=='granted')p=await L.requestPermissions();
+   if(p.display!=='granted')return;
+   const pend=await L.getPending();
+   if(pend.notifications.length)await L.cancel({notifications:pend.notifications});
+   const by={};
+   r.all.forEach(x=>{const t=new Date(x.d);t.setDate(t.getDate()-NOTIF_DAYS);t.setHours(7,0,0,0);if(t.getTime()>Date.now()){(by[t.getTime()]=by[t.getTime()]||[]).push(x)}});
+   const items=Object.keys(by).sort((a,b)=>a-b).slice(0,60).map((k,i)=>{const a=by[k];return{id:i+1,title:'⏰ '+NOTIF_DAYS+' दिन बाद के काम ('+a.length+')',body:a.slice(0,3).map(x=>x.n+': '+short(x.t)).join('\n'),schedule:{at:new Date(+k),allowWhileIdle:true}}});
+   if(items.length)await L.schedule({notifications:items});
+  }
+  const today=new Date().toDateString();
+  if(localStorage.getItem('kheti_sum')!==today&&(r.due.length||r.late.length)){
+   localStorage.setItem('kheti_sum',today);
+   const title='⏰ आने वाले काम: '+r.due.length+(r.late.length?' · देर: '+r.late.length:'');
+   const body=r.due.slice(0,3).map(x=>x.n+': '+short(x.t)).join('\n')||'कैलेंडर टैब देखें';
+   if(L)await L.schedule({notifications:[{id:999999,title,body,schedule:{at:new Date(Date.now()+3000)}}]});
+   else if('Notification' in window&&Notification.permission==='granted'){
+    const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+    reg?reg.showNotification(title,{body,icon:'icons/icon-192.png'}):new Notification(title,{body});
+   }
+  }
+ }catch(e){}
+}
+const _R=R;R=function(){_R();dueUpdate()};
+
+t0.onclick=()=>{tab=0;open=null;R()};t1.onclick=()=>{tab=1;open=null;R()};t2.onclick=()=>{tab=2;R()};t3.onclick=()=>{tab=3;open=null;R()};t4.onclick=()=>{tab=4;R()};t5.onclick=()=>{tab=5;open=null;R()};
 initSession();
 if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
