@@ -35,9 +35,9 @@ jobs:
       - name: Android प्रोजेक्ट बनाएँ
         run: npx cap add android
 
-      - name: कैमरा की अनुमति जोड़ें (रोग की फोटो के लिए)
+      - name: कैमरा और सूचना की अनुमति जोड़ें
         run: |
-          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />#' android/app/src/main/AndroidManifest.xml
 
       - name: ऐप का आइकन लगाएँ (न बन पाए तो भी बिल्ड चलेगा)
         continue-on-error: true
